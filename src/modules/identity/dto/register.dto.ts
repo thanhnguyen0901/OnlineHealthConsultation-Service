@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength, IsEnum, ValidateIf, IsUUID } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MinLength, IsIn, IsOptional } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 
@@ -23,14 +23,8 @@ export class RegisterDto {
   @IsNotEmpty()
   lastName!: string;
 
-  @ApiProperty({ enum: Role, example: Role.PATIENT })
-  @IsEnum(Role)
-  @IsNotEmpty()
-  role!: Role;
-
-  @ApiPropertyOptional({ description: 'Required if role is DOCTOR' })
-  @ValidateIf((o: any) => o.role === Role.DOCTOR)
-  @IsUUID()
-  @IsNotEmpty()
-  specialtyId?: string;
+  @ApiPropertyOptional({ enum: [Role.PATIENT], default: Role.PATIENT })
+  @IsOptional()
+  @IsIn([Role.PATIENT], { message: 'Public registration is only available for patient accounts' })
+  role?: Role;
 }

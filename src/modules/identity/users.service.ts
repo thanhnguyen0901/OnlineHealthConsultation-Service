@@ -14,7 +14,20 @@ export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   async createUser(dto: RegisterDto) {
-    return this.createUserCore(dto, { allowAdminRole: false });
+    if (dto.role && dto.role !== Role.PATIENT) {
+      throw new BadRequestException('Public registration is only available for patient accounts');
+    }
+
+    return this.createUserCore(
+      {
+        email: dto.email,
+        password: dto.password,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        role: Role.PATIENT,
+      },
+      { allowAdminRole: false },
+    );
   }
 
   async createUserByAdmin(adminUserId: string, dto: AdminCreateUserDto) {
@@ -38,7 +51,7 @@ export class UsersService {
   }
 
   private async createUserCore(
-    dto: Pick<RegisterDto, 'email' | 'password' | 'firstName' | 'lastName' | 'role' | 'specialtyId'>,
+    dto: Pick<AdminCreateUserDto, 'email' | 'password' | 'firstName' | 'lastName' | 'role' | 'specialtyId'>,
     options: { allowAdminRole: boolean },
   ) {
     const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
